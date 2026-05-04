@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0d0d1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lectio Divina">
+<title>Lectio Divina</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap');
+:root {
+  --gold:#c9a84c;--gold-light:#e8c878;--gold-dim:#7a6230;
+  --deep:#0d0d1a;--panel:#13132a;--panel2:#1a1a38;--panel3:#20203f;
+  --text:#e8e0d0;--text-dim:#9a8f7a;
+  --border:rgba(201,168,76,0.2);--border-bright:rgba(201,168,76,0.5);
+  --green:#4caf7a;--green-dim:rgba(76,175,122,0.15);
+  --red:#e24b4a;--red-dim:rgba(226,75,74,0.10);
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Lato',sans-serif;background:var(--deep);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto;overflow-x:hidden;}
+
+/* HEADER */
+.hdr{background:linear-gradient(180deg,var(--panel)0%,var(--deep)100%);padding:18px 20px 0;position:sticky;top:0;z-index:100;border-bottom:.5px solid var(--border);}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.app-title{font-family:'Cinzel',serif;font-size:21px;font-weight:700;color:var(--gold);letter-spacing:1px;}
+.app-sub{font-size:10px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.prog-row{display:flex;justify-content:space-between;margin-bottom:7px;}
+.prog-label{font-size:11px;color:var(--text-dim);letter-spacing:1px;}
+.prog-pct{font-size:11px;color:var(--gold);font-weight:700;}
+.prog-bar{height:3px;background:var(--panel3);border-radius:2px;margin-bottom:14px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:2px;transition:width .5s;}
+.tabs{display:flex;border-top:.5px solid var(--border);}
+.tab{flex:1;padding:10px 6px;text-align:center;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* CONTENT */
+.content{padding:20px;padding-bottom:90px;}
+.section{display:none;}.section.active{display:block;}
+
+/* CARDS */
+.card{background:var(--panel);border:.5px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden;}
+.card-hdr{display:flex;align-items:center;padding:13px 15px;gap:10px;border-bottom:.5px solid var(--border);}
+.badge{font-size:9px;font-weight:700;letter-spacing:1.5px;padding:3px 9px;border-radius:20px;text-transform:uppercase;flex-shrink:0;}
+.badge-nt{background:rgba(76,175,122,0.12);color:var(--green);border:.5px solid rgba(76,175,122,0.3);}
+.badge-at{background:rgba(201,168,76,0.12);color:var(--gold);border:.5px solid var(--border-bright);}
+.card-book{font-family:'Cinzel',serif;font-size:15px;font-weight:600;color:var(--text);flex:1;line-height:1.3;}
+.card-ch{font-size:11px;color:var(--text-dim);flex-shrink:0;}
+.card-theme{padding:11px 15px;font-size:12px;color:var(--text-dim);line-height:1.65;font-style:italic;border-bottom:.5px solid var(--border);}
+
+/* VALIDATE BUTTON */
+.validate-row{padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;transition:background .2s;}
+.validate-row:active{background:var(--panel2);}
+.validate-info{flex:1;}
+.validate-title{font-size:13px;color:var(--text);font-weight:700;}
+.validate-sub{font-size:11px;color:var(--text-dim);margin-top:2px;}
+.btn-validate{padding:9px 18px;border-radius:30px;border:1.5px solid var(--border-bright);background:transparent;color:var(--gold);font-family:'Lato',sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0;}
+.btn-validate.done{background:var(--green);border-color:var(--green);color:#fff;}
+.btn-validate:active{transform:scale(.95);}
+
+/* VERSE CARD */
+.verse-card{background:var(--panel2);border:.5px solid var(--border-bright);border-radius:var(--radius);padding:16px;margin-bottom:18px;position:relative;overflow:hidden;}
+.verse-card::before{content:'\201C';font-family:'Cinzel',serif;font-size:70px;color:var(--gold);opacity:.08;position:absolute;top:-8px;left:8px;line-height:1;}
+.verse-text{font-style:italic;font-size:14px;line-height:1.75;color:var(--text);position:relative;z-index:1;}
+.verse-ref{font-size:11px;color:var(--gold-dim);margin-top:8px;font-weight:700;letter-spacing:1px;}
+
+/* TODAY HEADER */
+.today-lbl{font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:3px;}
+.today-date{font-family:'Cinzel',serif;font-size:19px;color:var(--text);font-weight:600;margin-bottom:3px;}
+.today-week{font-size:11px;color:var(--gold-dim);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:18px;}
+
+/* DAY COMPLETE BANNER */
+.day-complete{background:var(--green-dim);border:.5px solid rgba(76,175,122,0.35);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.day-complete-icon{font-size:22px;}
+.day-complete-text{font-size:13px;color:var(--green);font-weight:700;line-height:1.4;}
+
+/* MISSED BANNER */
+.missed-card{background:var(--red-dim);border:.5px solid rgba(226,75,74,0.25);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;}
+.missed-title{font-size:12px;color:var(--red);font-weight:700;margin-bottom:5px;}
+.missed-text{font-size:12px;color:var(--text-dim);line-height:1.6;margin-bottom:10px;}
+.btn-sm{padding:7px 14px;border-radius:20px;border:.5px solid rgba(226,75,74,0.4);background:transparent;color:var(--red);font-size:11px;font-weight:700;cursor:pointer;}
+
+/* NOTES */
+.notes-area{background:var(--panel);border:.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px;}
+.notes-lbl{font-size:10px;letter-spacing:1.5px;color:var(--text-dim);text-transform:uppercase;margin-bottom:9px;font-weight:700;}
+.notes-input{width:100%;background:transparent;border:none;color:var(--text);font-family:'Lato',sans-serif;font-size:14px;line-height:1.7;resize:none;outline:none;min-height:90px;}
+.notes-input::placeholder{color:var(--text-dim);opacity:.5;}
+
+/* PLAN VIEW */
+.week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.week-nav-title{font-family:'Cinzel',serif;font-size:15px;color:var(--text);font-weight:600;text-align:center;flex:1;}
+.nav-btn{width:34px;height:34px;border-radius:50%;border:.5px solid var(--border);background:var(--panel);color:var(--text-dim);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.nav-btn:active{border-color:var(--gold);color:var(--gold);}
+
+.plan-day{display:flex;align-items:center;padding:11px 0;border-bottom:.5px solid var(--border);gap:11px;cursor:pointer;}
+.plan-day:last-child{border-bottom:none;}
+.plan-dot{width:34px;height:34px;border-radius:50%;border:.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:12px;color:var(--text-dim);flex-shrink:0;}
+.plan-dot.today{border-color:var(--gold);color:var(--gold);}
+.plan-dot.done{background:var(--green-dim);border-color:rgba(76,175,122,0.4);color:var(--green);}
+.plan-dot.missed{background:var(--red-dim);border-color:rgba(226,75,74,0.2);color:var(--red);}
+.plan-info{flex:1;min-width:0;}
+.plan-dayname{font-size:12px;color:var(--text);font-weight:700;}
+.plan-reading{font-size:10px;color:var(--text-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.plan-status{font-size:10px;padding:3px 8px;border-radius:10px;font-weight:700;letter-spacing:.3px;flex-shrink:0;}
+.st-done{background:var(--green-dim);color:var(--green);}
+.st-today{background:rgba(201,168,76,0.1);color:var(--gold);}
+.st-upcoming{color:var(--text-dim);}
+.st-missed{background:var(--red-dim);color:var(--red);}
+.st-future{color:var(--panel3);}
+
+/* PLAN DETAIL POPUP */
+.popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:flex-end;}
+.popup{background:var(--panel);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:430px;margin:0 auto;max-height:85vh;overflow-y:auto;padding:20px;}
+.popup-handle{width:40px;height:3px;background:var(--border-bright);border-radius:2px;margin:0 auto 18px;}
+.popup-title{font-family:'Cinzel',serif;font-size:17px;color:var(--text);font-weight:600;margin-bottom:4px;}
+.popup-date{font-size:11px;color:var(--text-dim);margin-bottom:16px;}
+.popup-close{position:absolute;top:20px;right:20px;background:var(--panel2);border:.5px solid var(--border);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:var(--text-dim);}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.stat-card{background:var(--panel);border:.5px solid var(--border);border-radius:var(--radius);padding:15px;text-align:center;}
+.stat-val{font-family:'Cinzel',serif;font-size:28px;font-weight:600;color:var(--gold);line-height:1;margin-bottom:5px;}
+.stat-lbl{font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;}
+.wk-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:20px;}
+.wk-day{aspect-ratio:1;border-radius:7px;border:.5px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8px;color:var(--text-dim);gap:2px;background:var(--panel);}
+.wk-day.today{border-color:var(--gold);}
+.wk-day.done{background:var(--green-dim);border-color:rgba(76,175,122,0.4);}
+.wk-day.missed{background:var(--red-dim);border-color:rgba(226,75,74,0.2);}
+.wk-day-num{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--text);line-height:1;}
+.wk-day.today .wk-day-num{color:var(--gold);}
+.wk-day.done .wk-day-num{color:var(--green);}
+.wk-day.missed .wk-day-num{color:var(--red);}
+.sect-label{font-size:11px;color:var(--text-dim);margin-bottom:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+
+/* MEDITER */
+.guide-step{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:.5px solid var(--border);}
+.guide-step:last-child{border-bottom:none;}
+.step-num{background:var(--panel3);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:600;color:var(--gold);font-size:12px;flex-shrink:0;}
+.step-name{font-size:13px;color:var(--text);font-weight:700;margin-bottom:4px;}
+.step-desc{font-size:12px;color:var(--text-dim);line-height:1.65;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--panel);border-top:.5px solid var(--border);display:flex;padding:8px 0 env(safe-area-inset-bottom,8px);z-index:200;}
+.nv-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;cursor:pointer;}
+.nv-icon{font-size:19px;}
+.nv-label{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-dim);}
+.nv-item.active .nv-label{color:var(--gold);}
+
+/* TOAST */
+.toast{position:fixed;bottom:75px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--panel3);border:.5px solid var(--border-bright);border-radius:30px;padding:9px 18px;font-size:12px;color:var(--text);opacity:0;transition:all .3s;z-index:400;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* INSTALL */
+.install-banner{background:var(--panel2);border:.5px solid var(--border-bright);border-radius:var(--radius);padding:13px 15px;margin-bottom:16px;display:flex;align-items:center;gap:11px;}
+.install-text{flex:1;font-size:12px;color:var(--text-dim);line-height:1.5;}
+.install-text strong{color:var(--text);display:block;margin-bottom:2px;}
+.btn-install{padding:8px 14px;border-radius:20px;background:var(--gold);color:var(--deep);border:none;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;}
+.sep{height:.5px;background:var(--border);margin:18px 0;}
+
+/* WEEK BADGE */
+.week-badge{background:var(--panel2);border:.5px solid var(--border-bright);border-radius:20px;padding:4px 12px;font-size:10px;color:var(--gold);font-weight:700;letter-spacing:.5px;text-align:center;margin-bottom:14px;display:inline-block;}
+.week-full-done{background:var(--green-dim);border:.5px solid rgba(76,175,122,0.35);border-radius:var(--radius);padding:13px 15px;margin-bottom:14px;text-align:center;font-size:13px;color:var(--green);font-weight:700;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="app-title">Lectio Divina</div>
+      <div class="app-sub">Plan de Méditation Biblique · 365 jours</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold);" id="hdr-day">Jour 1</div>
+      <div style="font-size:10px;color:var(--text-dim);margin-top:1px;" id="hdr-streak">Série : 0 🔥</div>
+    </div>
+  </div>
+  <div class="prog-row"><span class="prog-label">Progression annuelle</span><span class="prog-pct" id="prog-pct">0%</span></div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="tabs">
+    <div class="tab active" onclick="showSection('today')">Aujourd'hui</div>
+    <div class="tab" onclick="showSection('plan')">Plan</div>
+    <div class="tab" onclick="showSection('mediter')">Méditer</div>
+    <div class="tab" onclick="showSection('stats')">Suivi</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- TODAY -->
+<div class="section active" id="section-today">
+  <div id="install-prompt" class="install-banner" style="display:none;">
+    <div class="install-text"><strong>Installer l'app</strong>Accès rapide depuis l'écran d'accueil</div>
+    <button class="btn-install" id="btn-install-a">Installer</button>
+  </div>
+  <div id="missed-banner" class="missed-card" style="display:none;">
+    <div class="missed-title">📅 Sessions manquées</div>
+    <div class="missed-text" id="missed-text">Tu as manqué des sessions. Continue sans pression !</div>
+    <button class="btn-sm" onclick="dismissMissed()">Compris, on continue</button>
+  </div>
+  <div class="today-lbl">Session du jour</div>
+  <div class="today-date" id="today-date">Lundi 4 mai 2026</div>
+  <div class="today-week" id="today-week">Semaine 1 — Lumière &amp; Vie</div>
+
+  <div class="verse-card">
+    <div class="verse-text" id="verse-text">« Au commencement était la Parole. »</div>
+    <div class="verse-ref" id="verse-ref">Jean 1:1</div>
+  </div>
+
+  <div id="day-complete-banner" class="day-complete" style="display:none;">
+    <div class="day-complete-icon">🎉</div>
+    <div class="day-complete-text">Journée complétée !<br><span style="font-weight:400;font-size:12px;color:var(--text-dim);">Que Dieu te bénisse et garde sa Parole dans ton cœur.</span></div>
+  </div>
+
+  <!-- NT CARD -->
+  <div class="card">
+    <div class="card-hdr">
+      <span class="badge badge-nt">Nouveau Testament</span>
+      <span class="card-book" id="nt-book">Évangile de Jean</span>
+      <span class="card-ch" id="nt-ch">Ch. 1–3</span>
+    </div>
+    <div class="card-theme" id="nt-theme">Le Prologue de Jean, la rencontre avec Nicodème.</div>
+    <div class="validate-row" id="nt-validate-row" onclick="toggleValidate('nt')">
+      <div class="validate-info">
+        <div class="validate-title" id="nt-vt">Marquer comme médité</div>
+        <div class="validate-sub" id="nt-vs">Appuie pour valider cette lecture</div>
+      </div>
+      <button class="btn-validate" id="nt-btn">Valider</button>
+    </div>
+  </div>
+
+  <!-- AT CARD -->
+  <div class="card">
+    <div class="card-hdr">
+      <span class="badge badge-at">Ancien Testament</span>
+      <span class="card-book" id="at-book">Psaumes</span>
+      <span class="card-ch" id="at-ch">Ps. 1–8</span>
+    </div>
+    <div class="card-theme" id="at-theme">Les psaumes d'introduction, la gloire de la création.</div>
+    <div class="validate-row" id="at-validate-row" onclick="toggleValidate('at')">
+      <div class="validate-info">
+        <div class="validate-title" id="at-vt">Marquer comme médité</div>
+        <div class="validate-sub" id="at-vs">Appuie pour valider cette lecture</div>
+      </div>
+      <button class="btn-validate" id="at-btn">Valider</button>
+    </div>
+  </div>
+
+  <div class="notes-area">
+    <div class="notes-lbl">✍️ Notes &amp; Réflexions du jour</div>
+    <textarea class="notes-input" id="notes-input" placeholder="Qu'est-ce que Dieu te dit aujourd'hui ? Note tes impressions, questions, révélations..." rows="5"></textarea>
+  </div>
+</div>
+
+<!-- PLAN -->
+<div class="section" id="section-plan">
+  <div class="week-nav">
+    <button class="nav-btn" onclick="changeWeek(-1)">‹</button>
+    <div class="week-nav-title" id="plan-wk-title">Semaine 1</div>
+    <button class="nav-btn" onclick="changeWeek(1)">›</button>
+  </div>
+  <div id="week-full-done-banner" class="week-full-done" style="display:none;">✅ Semaine complète — Bravo !</div>
+  <div id="plan-list"></div>
+</div>
+
+<!-- MEDITER -->
+<div class="section" id="section-mediter">
+  <div style="font-size:11px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px;">Méthode</div>
+  <div style="font-family:'Cinzel',serif;font-size:20px;color:var(--gold);margin-bottom:4px;">Lectio Divina</div>
+  <div style="font-size:13px;color:var(--text-dim);line-height:1.7;margin-bottom:20px;">La Lectio Divina est une pratique ancienne de lecture priante de la Bible. Elle ne vise pas à acquérir des connaissances, mais à rencontrer Dieu dans sa Parole.</div>
+
+  <div class="card" style="padding:0 15px;">
+    <div class="guide-step">
+      <div class="step-num">1</div>
+      <div><div class="step-name">Silencio — Le Silence</div><div class="step-desc">Avant d'ouvrir la Bible, prends quelques minutes de silence. Pose le poids du jour. Invite l'Esprit Saint : "Parle, Seigneur, ton serviteur écoute." (1 Samuel 3:10)</div></div>
+    </div>
+    <div class="guide-step">
+      <div class="step-num">2</div>
+      <div><div class="step-name">Lectio — La Lecture</div><div class="step-desc">Lis le passage lentement, à voix haute si possible. Lis-le une seconde fois encore plus lentement. Un mot, une phrase, une image retient ton attention ? C'est ton point de méditation.</div></div>
+    </div>
+    <div class="guide-step">
+      <div class="step-num">3</div>
+      <div><div class="step-name">Meditatio — La Méditation</div><div class="step-desc">Relis le passage. Retourne la phrase dans ton esprit comme on retourne une pierre précieuse. Qu'est-ce que Dieu te dit, à toi, aujourd'hui ? Quel lien avec ta vie concrète ?</div></div>
+    </div>
+    <div class="guide-step">
+      <div class="step-num">4</div>
+      <div><div class="step-name">Oratio — La Prière</div><div class="step-desc">Réponds à Dieu depuis ce que tu as reçu. Ce peut être de l'adoration, de la confession, de l'intercession, ou simplement un "merci". La prière naît de la Parole.</div></div>
+    </div>
+    <div class="guide-step">
+      <div class="step-num">5</div>
+      <div><div class="step-name">Contemplatio — La Contemplation</div><div class="step-desc">Reste en silence avec Dieu. Ne fais rien. Ne dis rien. Laisse-toi aimer. La contemplation est le fruit de tout le reste — simplement être avec Lui.</div></div>
+    </div>
+    <div class="guide-step">
+      <div class="step-num">6</div>
+      <div><div class="step-name">Actio — L'Action</div><div class="step-desc">Qu'est-ce que cette méditation te demande de vivre concrètement aujourd'hui ? Une parole à dire, un acte de grâce, un pardon à accorder ? La Parole doit devenir chair.</div></div>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+  <div class="sect-label">Conseil pratique</div>
+  <div class="card" style="padding:14px 15px;">
+    <div style="font-size:13px;color:var(--text-dim);line-height:1.75;">
+      Une heure de méditation se découpe naturellement : <strong style="color:var(--text);">5 min</strong> de silence, <strong style="color:var(--text);">20 min</strong> sur le passage NT, <strong style="color:var(--text);">20 min</strong> sur le passage AT, <strong style="color:var(--text);">15 min</strong> de prière et de contemplation finale. Mais laisse l'Esprit guider le rythme.
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="section" id="section-stats">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-val" id="st-done">0</div><div class="stat-lbl">Jours complétés</div></div>
+    <div class="stat-card"><div class="stat-val" id="st-streak" style="color:#ff7c2a;">0 🔥</div><div class="stat-lbl">Série actuelle</div></div>
+    <div class="stat-card"><div class="stat-val" id="st-week">0/7</div><div class="stat-lbl">Cette semaine</div></div>
+    <div class="stat-card"><div class="stat-val" id="st-pct">0%</div><div class="stat-lbl">Progression</div></div>
+  </div>
+  <div class="sect-label">Semaine en cours</div>
+  <div class="wk-grid" id="wk-grid"></div>
+  <div class="sep"></div>
+  <div class="sect-label">Livres parcourus</div>
+  <div id="books-prog"></div>
+  <div class="sep"></div>
+  <div style="text-align:center;padding:10px 0 20px;">
+    <button style="padding:10px 20px;border-radius:20px;border:.5px solid var(--border);background:transparent;color:var(--text-dim);font-size:12px;cursor:pointer;" onclick="if(confirm('Réinitialiser toute la progression ?'))resetAll()">Réinitialiser la progression</button>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- PLAN DETAIL POPUP -->
+<div class="popup-overlay" id="popup-overlay" style="display:none;" onclick="closePopup(event)">
+  <div class="popup" style="position:relative;" id="popup-box">
+    <div class="popup-handle"></div>
+    <span class="popup-close" onclick="closePopup()">✕</span>
+    <div class="popup-title" id="popup-title">Lundi 4 mai</div>
+    <div class="popup-date" id="popup-date">Semaine 1 — Jour 1</div>
+    <!-- NT -->
+    <div class="card" style="margin-bottom:12px;">
+      <div class="card-hdr">
+        <span class="badge badge-nt">Nouveau Testament</span>
+        <span class="card-book" id="pp-nt-book">Jean</span>
+        <span class="card-ch" id="pp-nt-ch">Ch. 1–3</span>
+      </div>
+      <div class="card-theme" id="pp-nt-theme"></div>
+      <div class="validate-row" onclick="toggleValidateDay(currentPopupDay,'nt')">
+        <div class="validate-info">
+          <div class="validate-title" id="pp-nt-vt">Marquer comme médité</div>
+          <div class="validate-sub" id="pp-nt-vs">Appuie pour valider</div>
+        </div>
+        <button class="btn-validate" id="pp-nt-btn">Valider</button>
+      </div>
+    </div>
+    <!-- AT -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-hdr">
+        <span class="badge badge-at">Ancien Testament</span>
+        <span class="card-book" id="pp-at-book">Psaumes</span>
+        <span class="card-ch" id="pp-at-ch">Ps. 1–8</span>
+      </div>
+      <div class="card-theme" id="pp-at-theme"></div>
+      <div class="validate-row" onclick="toggleValidateDay(currentPopupDay,'at')">
+        <div class="validate-info">
+          <div class="validate-title" id="pp-at-vt">Marquer comme médité</div>
+          <div class="validate-sub" id="pp-at-vs">Appuie pour valider</div>
+        </div>
+        <button class="btn-validate" id="pp-at-btn">Valider</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <div class="nv-item active" onclick="showSection('today')" id="nav-today"><div class="nv-icon">📖</div><div class="nv-label">Aujourd'hui</div></div>
+  <div class="nv-item" onclick="showSection('plan')" id="nav-plan"><div class="nv-icon">📅</div><div class="nv-label">Plan</div></div>
+  <div class="nv-item" onclick="showSection('mediter')" id="nav-mediter"><div class="nv-icon">🙏</div><div class="nv-label">Méditer</div></div>
+  <div class="nv-item" onclick="showSection('stats')" id="nav-stats"><div class="nv-icon">📊</div><div class="nv-label">Suivi</div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== FULL 52-WEEK PLAN =====================
+// Each day: {wkTitle, nt:{book,ch,theme,verse,verseRef}, at:{book,ch,theme}}
+
+function buildPlan() {
+  const W = [
+    // ── SEMAINE 1 ── Jean + Psaumes
+    {wkTitle:"Semaine 1 — Lumière & Vie", days:[
+      {nt:{book:"Jean",ch:"Ch. 1–3",theme:"Le Prologue : la Parole, la lumière du monde. Rencontre avec Nicodème et la nouvelle naissance.",verse:"Au commencement était la Parole, et la Parole était avec Dieu.",verseRef:"Jean 1:1"},at:{book:"Psaumes",ch:"Ps. 1–8",theme:"Les psaumes d'ouverture : la méditation de la Torah, la gloire de la création, la dignité de l'homme."}},
+      {nt:{book:"Jean",ch:"Ch. 4–6",theme:"La Samaritaine (l'eau vive), guérison du fils du fonctionnaire, la multiplication des pains : Jésus Pain de Vie.",verse:"Dieu est esprit, et il faut que ceux qui l'adorent l'adorent en esprit et en vérité.",verseRef:"Jean 4:24"},at:{book:"Psaumes",ch:"Ps. 9–17",theme:"Psaumes de délivrance et de confiance : Dieu refuge et forteresse dans l'épreuve."}},
+      {nt:{book:"Jean",ch:"Ch. 7–9",theme:"Jésus eau vive à la fête des Tabernacles, Je suis la Lumière du monde, guérison de l'aveugle-né.",verse:"Si quelqu'un a soif, qu'il vienne à moi, et qu'il boive.",verseRef:"Jean 7:37"},at:{book:"Psaumes",ch:"Ps. 18–24",theme:"Psaumes royaux : la Torah parfaite, le Psaume 22 (préfiguration de la Passion), le bon Berger (Ps. 23)."}},
+      {nt:{book:"Jean",ch:"Ch. 10–12",theme:"Je suis le bon Berger, la résurrection de Lazare (Je suis la Résurrection), entrée triomphale à Jérusalem.",verse:"Je suis le bon berger. Le bon berger donne sa vie pour ses brebis.",verseRef:"Jean 10:11"},at:{book:"Psaumes",ch:"Ps. 25–33",theme:"Confiance et espérance : l'Éternel guide les humbles, il délivre ceux qui l'invoquent."}},
+      {nt:{book:"Jean",ch:"Ch. 13–15",theme:"Le lavement des pieds, le commandement nouveau, Je suis le Chemin la Vérité et la Vie, la vigne et les sarments.",verse:"Je vous donne un commandement nouveau : aimez-vous les uns les autres.",verseRef:"Jean 13:34"},at:{book:"Psaumes",ch:"Ps. 34–41",theme:"Psaumes de sagesse : l'Éternel est proche du cœur brisé, le péché pardonné (Ps. 32)."}},
+      {nt:{book:"Jean",ch:"Ch. 16–18",theme:"La promesse de l'Esprit de vérité, la prière sacerdotale de Jésus, l'arrestation et le jugement devant Pilate.",verse:"En ce monde vous aurez des tribulations, mais prenez courage, j'ai vaincu le monde.",verseRef:"Jean 16:33"},at:{book:"Psaumes",ch:"Ps. 42–51",theme:"La soif de Dieu, les psaumes de pèlerinage, le Miserere (Ps. 51) : prière de repentance de David."}},
+      {nt:{book:"Jean",ch:"Ch. 19–21",theme:"La Passion : crucifixion, mort, sépulture. La Résurrection : apparitions, Thomas, restauration de Pierre.",verse:"Femme, voici ton fils… voici ta mère.",verseRef:"Jean 19:26-27"},at:{book:"Psaumes",ch:"Ps. 52–63",theme:"Psaumes de confiance au milieu de la persécution, soif ardente de Dieu (Ps. 63)."}}
+    ]},
+
+    // ── SEMAINE 2 ── Matthieu + Proverbes
+    {wkTitle:"Semaine 2 — Le Royaume annoncé", days:[
+      {nt:{book:"Matthieu",ch:"Ch. 1–4",theme:"Généalogie de Jésus, naissance, fuite en Égypte, baptême, tentation au désert et début du ministère en Galilée.",verse:"Repentez-vous, car le Royaume des cieux est proche.",verseRef:"Matthieu 4:17"},at:{book:"Proverbes",ch:"Ch. 1–4",theme:"L'invitation de la Sagesse : son cri dans les rues, son inestimable valeur, garde ton cœur."}},
+      {nt:{book:"Matthieu",ch:"Ch. 5–7",theme:"Le Sermon sur la montagne : les Béatitudes, sel et lumière, le Notre Père, la Règle d'or, la maison sur le roc.",verse:"Heureux les pauvres en esprit, car le Royaume des cieux est à eux.",verseRef:"Matthieu 5:3"},at:{book:"Proverbes",ch:"Ch. 5–9",theme:"Mises en garde contre les voies trompeuses. Hymne à la Sagesse éternelle (ch. 8). Banquet de la Sagesse et de la Folie (ch. 9)."}},
+      {nt:{book:"Matthieu",ch:"Ch. 8–10",theme:"Miracles d'autorité : lépreux, serviteur du centurion, tempête apaisée. Envoi des Douze avec puissance et mission.",verse:"La moisson est grande, mais les ouvriers sont peu nombreux.",verseRef:"Matthieu 9:37"},at:{book:"Proverbes",ch:"Ch. 10–14",theme:"Premières maximes salomoniques : contraste entre la langue sage et la langue folle, le travail et la paresse."}},
+      {nt:{book:"Matthieu",ch:"Ch. 11–13",theme:"Jean-Baptiste en prison, l'invitation au repos (11:28), seigneur du sabbat, paraboles du Royaume (semeur, ivraie, trésor).",verse:"Venez à moi, vous tous qui êtes fatigués et chargés, je vous donnerai du repos.",verseRef:"Matthieu 11:28"},at:{book:"Proverbes",ch:"Ch. 15–19",theme:"La douceur, la prière acceptée, les plans de l'Éternel, la confiance en Dieu plutôt qu'en les hommes."}},
+      {nt:{book:"Matthieu",ch:"Ch. 14–17",theme:"Mort de Jean-Baptiste, marche sur l'eau, Transfiguration sur la montagne, confession de Pierre à Césarée de Philippe.",verse:"C'est bien toi qui es le Christ, le Fils du Dieu vivant.",verseRef:"Matthieu 16:16"},at:{book:"Proverbes",ch:"Ch. 20–24",theme:"La royauté sage, l'honnêteté dans les affaires, la correction parentale, les plans dans le cœur de l'homme."}},
+      {nt:{book:"Matthieu",ch:"Ch. 18–22",theme:"L'humilité enfantine, correction fraternelle, pardon 70×7, entrée triomphale à Jérusalem, purification du Temple.",verse:"Là où deux ou trois sont réunis en mon nom, je suis au milieu d'eux.",verseRef:"Matthieu 18:20"},at:{book:"Proverbes",ch:"Ch. 25–29",theme:"Maximes de Salomon réunies par les gens d'Ézéchias : orgueil et humilité, l'ami fidèle, justice sociale."}},
+      {nt:{book:"Matthieu",ch:"Ch. 23–28",theme:"Malheurs contre les Pharisiens, discours eschatologique, la Cène, la Passion, la Résurrection et la Grande Commission.",verse:"Veillez donc, car vous ne savez pas quel jour votre Seigneur viendra.",verseRef:"Matthieu 24:42"},at:{book:"Proverbes",ch:"Ch. 30–31",theme:"Les paroles d'Agour (mystère de Dieu), paroles de Lémouël, et l'hymne à la femme vaillante (ch. 31:10-31)."}}
+    ]},
+
+    // ── SEMAINE 3 ── Marc + Job
+    {wkTitle:"Semaine 3 — Action & Souffrance", days:[
+      {nt:{book:"Marc",ch:"Ch. 1–3",theme:"Jésus à l'action dès le premier jour : appel des disciples, exorcismes, guérisons, seigneur du sabbat, les Douze.",verse:"Le temps est accompli, et le Royaume de Dieu s'est approché.",verseRef:"Marc 1:15"},at:{book:"Job",ch:"Ch. 1–5",theme:"Prologue de Job : l'épreuve du ciel, la réaction de Job, le premier discours d'Éliphaz face à la souffrance du juste."}},
+      {nt:{book:"Marc",ch:"Ch. 4–6",theme:"Paraboles du Royaume (semeur, lampe, graine), la tempête apaisée, le démoniaque, l'hémorragique, la fille de Jaïrus.",verse:"Pourquoi avez-vous si peur ? Comment n'avez-vous pas encore la foi ?",verseRef:"Marc 4:40"},at:{book:"Job",ch:"Ch. 6–12",theme:"Job répond à ses amis : ni faute cachée ni réponse facile. La souffrance ne s'explique pas simplement."}},
+      {nt:{book:"Marc",ch:"Ch. 7–9",theme:"Pureté intérieure, la Syrophénicienne, sourd-muet guéri, confession de Pierre, Transfiguration, enfant épileptique.",verse:"Tu es le Christ.",verseRef:"Marc 8:29"},at:{book:"Job",ch:"Ch. 13–19",theme:"Job tient ferme : il veut plaider sa cause devant Dieu. 'Je sais que mon Rédempteur vit' (19:25)."}},
+      {nt:{book:"Marc",ch:"Ch. 10–12",theme:"Le mariage, les enfants bénis, le jeune homme riche, Bartimée, l'entrée à Jérusalem, l'amour double commandement.",verse:"Quiconque veut être le premier parmi vous sera l'esclave de tous.",verseRef:"Marc 10:44"},at:{book:"Job",ch:"Ch. 20–28",theme:"Les cycles de discours s'achèvent. L'hymne à la Sagesse (ch. 28) : elle est insaisissable pour l'homme."}},
+      {nt:{book:"Marc",ch:"Ch. 13–14",theme:"Discours eschatologique : signes, vigilance. Institution de la Cène. Gethsémané. Arrestation. Procès devant le Sanhédrin.",verse:"Ce que je vous dis, je le dis à tous : veillez.",verseRef:"Marc 13:37"},at:{book:"Job",ch:"Ch. 29–34",theme:"Monologue de Job (nostalgie du passé, serment d'innocence). Élihu apporte un regard nouveau sur la souffrance."}},
+      {nt:{book:"Marc",ch:"Ch. 15–16",theme:"La Passion selon Marc : Pilate, Simon de Cyrène, la croix, la mort. La Résurrection : 'Il est ressuscité !'",verse:"Il est ressuscité, il n'est pas ici.",verseRef:"Marc 16:6"},at:{book:"Job",ch:"Ch. 35–42",theme:"Dieu répond de la tempête : 'Où étais-tu quand j'ai fondé la terre ?' Béhémoth. Restauration de Job."}},
+      {nt:{book:"Actes",ch:"Ch. 1–4",theme:"L'Ascension, le choix de Matthias, la Pentecôte, premier discours de Pierre, la communauté naissante, guérison du boiteux.",verse:"Vous recevrez une puissance, celle du Saint-Esprit survenant sur vous.",verseRef:"Actes 1:8"},at:{book:"Psaumes",ch:"Ps. 64–72",theme:"Psaumes de délivrance et de louange : la confiance en Dieu au milieu des ennemis, la royauté du Messie (Ps. 72)."}}
+    ]},
+
+    // ── SEMAINE 4 ── Luc + Ésaïe 1-35
+    {wkTitle:"Semaine 4 — Miséricorde & Prophétie", days:[
+      {nt:{book:"Luc",ch:"Ch. 1–2",theme:"L'Annonciation, la Visitation, le Magnificat, la naissance de Jésus, les bergers, la présentation au Temple.",verse:"Mon âme exalte le Seigneur, et mon esprit s'est réjoui en Dieu mon Sauveur.",verseRef:"Luc 1:46-47"},at:{book:"Ésaïe",ch:"Ch. 1–6",theme:"Le réquisitoire d'Ésaïe contre Juda. La vision du trône de Dieu et l'appel du prophète : 'Me voici, envoie-moi !'"}},
+      {nt:{book:"Luc",ch:"Ch. 3–5",theme:"Jean-Baptiste, baptême de Jésus, généalogie remontant à Adam, tentation, lecture à Nazareth (Lc 4:18), premières guérisons.",verse:"L'Esprit du Seigneur est sur moi, parce qu'il m'a oint pour annoncer la bonne nouvelle.",verseRef:"Luc 4:18"},at:{book:"Ésaïe",ch:"Ch. 7–12",theme:"Les grandes promesses messianiques : Emmanuel (7:14), l'enfant merveilleux Prince de Paix (9:5), le rejeton de Jessé (11)."}},
+      {nt:{book:"Luc",ch:"Ch. 6–8",theme:"Sermon de la plaine (aimer ses ennemis), centurion, fils de la veuve, la femme pécheresse pardonnée, le semeur.",verse:"Aimez vos ennemis, faites du bien à ceux qui vous haïssent.",verseRef:"Luc 6:27"},at:{book:"Ésaïe",ch:"Ch. 13–23",theme:"Les oracles contre les nations : Babylone, Assyrie, Moab, Damas, Égypte. La souveraineté de Dieu sur l'histoire."}},
+      {nt:{book:"Luc",ch:"Ch. 9–11",theme:"Transfiguration, envoi des 70, le Bon Samaritain, Marie et Marthe, le Notre Père selon Luc, frapper à la porte.",verse:"Qui est mon prochain ?",verseRef:"Luc 10:29"},at:{book:"Ésaïe",ch:"Ch. 24–28",theme:"L'Apocalypse d'Ésaïe : jugement de la terre, banquet divin de la fin des temps (25:6), cantique de confiance (26)."}},
+      {nt:{book:"Luc",ch:"Ch. 12–15",theme:"Ne pas craindre, le riche insensé, fig stérile, guérison du sabbat, paraboles de la brebis perdue, de la pièce et du fils prodigue.",verse:"Il y aura plus de joie dans le ciel pour un seul pécheur qui se repent.",verseRef:"Luc 15:7"},at:{book:"Ésaïe",ch:"Ch. 29–35",theme:"Malheurs contre ceux qui se confient en l'Égypte. La pierre d'angle (28:16). Le roi juste. La transformation du désert (35)."}},
+      {nt:{book:"Luc",ch:"Ch. 16–19",theme:"Lazare et le mauvais riche, la veuve importune, le Pharisien et le publicain, Zachée, entrée triomphale.",verse:"Aujourd'hui, le salut est entré dans cette maison.",verseRef:"Luc 19:9"},at:{book:"Ésaïe",ch:"Ch. 36–40",theme:"Le défi de Sennachérib, la prière d'Ézéchias, la guérison du roi. Et la grande consolation : 'Consolez, consolez mon peuple !' (40)."}},
+      {nt:{book:"Luc",ch:"Ch. 20–24",theme:"Controverses au Temple, la Passion de Luc (criminel pardonné), la Résurrection, les disciples d'Emmaüs, l'Ascension.",verse:"N'était-il pas nécessaire que le Christ souffrît ces choses, et qu'il entrât dans sa gloire ?",verseRef:"Luc 24:26"},at:{book:"Ésaïe",ch:"Ch. 41–45",theme:"Le Serviteur de l'Éternel : 'Tu es mon serviteur, je t'ai choisi.' Cyrus instrument de Dieu. Le seul et unique Dieu (45)."}}
+    ]},
+
+    // ── SEMAINE 5 ── Romains + Galates + Ésaïe 46-66 + Jérémie
+    {wkTitle:"Semaine 5 — La Grâce & la Nouvelle Alliance", days:[
+      {nt:{book:"Romains",ch:"Ch. 1–3",theme:"L'humanité sous le péché (juifs et grecs), la justice de Dieu révélée dans l'Évangile, la justification par la foi seule.",verse:"Je n'ai pas honte de l'Évangile : c'est une puissance de Dieu pour le salut.",verseRef:"Romains 1:16"},at:{book:"Ésaïe",ch:"Ch. 46–52",theme:"Sortir de Babylone ! Dieu soutient, les idoles doivent être portées. Le Serviteur lumière des nations. Réveille-toi, Sion !"}},
+      {nt:{book:"Romains",ch:"Ch. 4–6",theme:"Abraham justifié par la foi. Paix avec Dieu par Christ. Mort au péché, baptisés en lui, ressuscités pour la vie nouvelle.",verse:"Étant donc justifiés par la foi, nous avons la paix avec Dieu.",verseRef:"Romains 5:1"},at:{book:"Ésaïe",ch:"Ch. 53–58",theme:"Le Serviteur souffrant (ch. 53 : méditer lentement). L'Épouse restaurée. Venez sans argent. Le jeûne vrai qui libère (58)."}},
+      {nt:{book:"Romains",ch:"Ch. 7–8",theme:"Le combat intérieur. La vie dans l'Esprit : fils de Dieu, espérance de la création. Rien ne peut nous séparer de l'amour du Christ !",verse:"Rien ne pourra nous séparer de l'amour de Dieu manifesté en Jésus-Christ.",verseRef:"Romains 8:39"},at:{book:"Ésaïe",ch:"Ch. 59–66",theme:"Confession du péché, gloire de Sion, l'Esprit du Seigneur (ch. 61, cité par Jésus en Luc 4). La nouvelle création : cieux nouveaux et terre nouvelle."}},
+      {nt:{book:"Romains",ch:"Ch. 9–11",theme:"Le mystère souverain d'Israël. L'olivier sauvage greffé. La doxologie finale : 'Ô profondeur de la richesse de Dieu !'",verse:"Ô profondeur de la richesse, de la sagesse et de la science de Dieu !",verseRef:"Romains 11:33"},at:{book:"Jérémie",ch:"Ch. 1–5",theme:"La vocation de Jérémie : 'Je t'ai connu avant de te former dans le ventre de ta mère.' L'adultère spirituel d'Israël, l'appel au retour."}},
+      {nt:{book:"Romains",ch:"Ch. 12–16",theme:"La vie transformée : sacrifice vivant, dons de grâce, aimer les ennemis. Faibles et forts. Mission de Paul. Doxologie finale.",verse:"Ne vous conformez pas au siècle présent, mais soyez transformés par le renouvellement de l'intelligence.",verseRef:"Romains 12:2"},at:{book:"Jérémie",ch:"Ch. 7–13",theme:"Le sermon du Temple (ne pas se fier à des paroles mensongères). Les lamentations de Jérémie. Sa solitude de prophète rejeté."}},
+      {nt:{book:"Galates",ch:"Ch. 1–4",theme:"Paul défend son apostolat (l'Évangile révélé, non inventé). Pierre à Antioche. Abraham justifié par la foi. La Loi pédagogue. Fils et héritiers.",verse:"Ce n'est plus moi qui vis, c'est Christ qui vit en moi.",verseRef:"Galates 2:20"},at:{book:"Jérémie",ch:"Ch. 17–26",theme:"Le sabbat. La poterie et le potier (ch. 18). Les confessions de Jérémie. Les rois de Juda. Le faux prophète. Le panier de figues."}},
+      {nt:{book:"Galates",ch:"Ch. 5–6",theme:"La liberté en Christ. Ni Juif ni Grec, ni esclave ni libre, un seul en Christ Jésus. Les fruits de l'Esprit. Semer dans l'Esprit.",verse:"Si nous vivons par l'Esprit, marchons aussi selon l'Esprit.",verseRef:"Galates 5:25"},at:{book:"Jérémie",ch:"Ch. 29–33",theme:"La lettre aux exilés (ch. 29 : 'Je connais les projets...'). La Nouvelle Alliance gravée dans les cœurs (ch. 31). Le champ acheté à Anatoth."}}
+    ]},
+
+    // ── SEMAINE 6 ── Éphésiens + Philippiens + Ecclésiaste + Cantique
+    {wkTitle:"Semaine 6 — Corps du Christ & Sagesse", days:[
+      {nt:{book:"Éphésiens",ch:"Ch. 1–3",theme:"Béni de toute bénédiction spirituelle. Mort dans les fautes, vivifiés en Christ. Le mystère révélé : les nations cohéritières.",verse:"C'est par la grâce que vous êtes sauvés, par le moyen de la foi.",verseRef:"Éphésiens 2:8"},at:{book:"Ecclésiaste",ch:"Ch. 1–5",theme:"Vanité des vanités : sagesse, plaisirs, travail — tout est souffle. Mieux vaut un jour dans la maison du deuil. Crains Dieu et tiens tes vœux."}},
+      {nt:{book:"Éphésiens",ch:"Ch. 4–6",theme:"L'unité du Corps, les dons de ministère (ch. 4). Vie nouvelle. Revêtir l'armure de Dieu. Épouses et maris, enfants et parents.",verse:"Revêtez l'armure complète de Dieu, afin de pouvoir tenir ferme.",verseRef:"Éphésiens 6:11"},at:{book:"Ecclésiaste",ch:"Ch. 6–12",theme:"L'impuissance de la sagesse humaine. La mort, les deux, mieux vaut ceci que cela. 'Crains Dieu et observe ses commandements' (12:13)."}},
+      {nt:{book:"Philippiens",ch:"Ch. 1–4",theme:"Joie malgré la prison. 'Pour moi, vivre c'est Christ.' L'hymne kénotique (ch. 2). La paix de Dieu qui dépasse tout entendement.",verse:"Je puis tout par celui qui me fortifie.",verseRef:"Philippiens 4:13"},at:{book:"Cantique des Cantiques",ch:"Ch. 1–4",theme:"Le Cantique de Salomon : l'amour de l'époux et de l'épouse. Figure de l'amour de Dieu pour son peuple et du Christ pour l'Église."}},
+      {nt:{book:"Colossiens",ch:"Ch. 1–4",theme:"Christ premier-né de toute création, tout subsiste en lui. Mort et ressuscités en lui. Revêtir le vieil et le nouvel homme. Prière et sagesse.",verse:"Que la Parole du Christ habite en vous abondamment.",verseRef:"Colossiens 3:16"},at:{book:"Cantique des Cantiques",ch:"Ch. 5–8",theme:"La quête nocturne de l'épouse. La beauté mutuelle célébrée. 'L'amour est fort comme la mort, ses ardeurs sont des ardeurs de feu' (8:6)."}},
+      {nt:{book:"1 Thessaloniciens",ch:"Ch. 1–5",theme:"L'Église modèle de foi. Marcher pour plaire à Dieu. La résurrection des morts en Christ. Veiller et être sobre. Prière sans cesse.",verse:"Réjouissez-vous toujours, priez sans cesse, rendez grâces en toutes choses.",verseRef:"1 Thessaloniciens 5:16-18"},at:{book:"Psaumes",ch:"Ps. 73–83",theme:"Le Troisième Livre des Psaumes : le scandale de la prospérité des méchants (Ps. 73), Dieu seul est ma force et mon partage."}},
+      {nt:{book:"2 Thessaloniciens",ch:"Ch. 1–3",theme:"Le juste jugement de Dieu. Le mystère de l'iniquité. La venue du Seigneur. Travaillez, ne soyez pas désordonnés. Priez pour nous.",verse:"Le Seigneur est fidèle ; il vous affermira et vous gardera du mal.",verseRef:"2 Thessaloniciens 3:3"},at:{book:"Psaumes",ch:"Ps. 84–90",theme:"Le Ps. 84 (désir ardent du Temple). Ps. 90 : de Moïse, la fragilité humaine devant l'éternité de Dieu. 'Enseigne-nous à compter nos jours.'"}},
+      {nt:{book:"Actes",ch:"Ch. 5–10",theme:"Ananias et Saphira, persécution et dispersion, Philippe en Samarie, conversion de Paul sur le chemin de Damas, Pierre et Corneille.",verse:"Il faut obéir à Dieu plutôt qu'aux hommes.",verseRef:"Actes 5:29"},at:{book:"Psaumes",ch:"Ps. 91–100",theme:"Ps. 91 : protection divine. Ps. 95 : n'endurcissez pas vos cœurs. Ps. 100 : acclamez l'Éternel, vous toutes les contrées."}}
+    ]},
+
+    // ── SEMAINE 7 ── Actes + 1 Timothée + 1-2 Samuel
+    {wkTitle:"Semaine 7 — Mission & Royauté", days:[
+      {nt:{book:"Actes",ch:"Ch. 11–15",theme:"Pierre justifie l'ouverture aux nations. Barnabas et Paul à Antioche. Premier voyage missionnaire. Concile de Jérusalem : la liberté.",verse:"Nous croyons que c'est par la grâce du Seigneur Jésus que nous serons sauvés.",verseRef:"Actes 15:11"},at:{book:"1 Samuel",ch:"Ch. 1–8",theme:"Hannah et la naissance de Samuel. L'appel de Samuel enfant. La déroute de l'arche. Le peuple demande un roi : avertissement de Dieu."}},
+      {nt:{book:"Actes",ch:"Ch. 16–20",theme:"Vision de Macédoine, Lydie, tremblement de terre à Philippes, Thessalonique, Bérée, Athènes (discours à l'Aréopage), Corinthe, Éphèse.",verse:"En lui nous avons la vie, le mouvement et l'être.",verseRef:"Actes 17:28"},at:{book:"1 Samuel",ch:"Ch. 9–15",theme:"L'onction de Saül. La royauté inaugurée. Désobéissance de Saül : 'L'obéissance vaut mieux que les sacrifices' (15:22)."}},
+      {nt:{book:"Actes",ch:"Ch. 21–28",theme:"Arrestation de Paul à Jérusalem, discours de défense, voyage péniblé vers Rome, naufrage à Malte, arrivée à Rome. La Parole avance.",verse:"Il faut que je voie aussi Rome.",verseRef:"Actes 19:21"},at:{book:"1 Samuel",ch:"Ch. 16–20",theme:"David oint en secret par Samuel. David et Goliath. L'amitié de David et Jonathan. La jalousie de Saül."}},
+      {nt:{book:"1 Timothée",ch:"Ch. 1–6",theme:"Garde le dépôt. Prière pour tous les hommes. Le comportement dans la maison de Dieu. Les anciens et les diacres. La vraie piété. Fuis ces choses.",verse:"La piété est utile à tout, car elle a la promesse de la vie présente et de celle qui est à venir.",verseRef:"1 Timothée 4:8"},at:{book:"1 Samuel",ch:"Ch. 24–31",theme:"David épargne Saül (la caverne d'En-Guédi). La mort de Samuel. Abigaïl. La mort de Saül à Guilboa. Fin du premier roi."}},
+      {nt:{book:"2 Timothée",ch:"Ch. 1–4",theme:"Ravive le don de Dieu. Souffre comme un bon soldat. La Parole de Dieu utile. J'ai combattu le bon combat, gardé la foi. La couronne.",verse:"J'ai combattu le bon combat, j'ai achevé la course, j'ai gardé la foi.",verseRef:"2 Timothée 4:7"},at:{book:"2 Samuel",ch:"Ch. 1–8",theme:"David pleure Saül et Jonathan. David oint roi sur tout Israël. Il ramène l'arche à Jérusalem. La promesse de la maison de David (ch. 7)."}},
+      {nt:{book:"Tite + Philémon",ch:"Tite 1–3 ; Philémon",theme:"Tite : la grâce éducatrice de Dieu, les qualités des anciens, les bonnes œuvres. Philémon : Onésime reçu comme un frère bien-aimé.",verse:"La grâce de Dieu, source de salut pour tous les hommes, a été manifestée.",verseRef:"Tite 2:11"},at:{book:"2 Samuel",ch:"Ch. 9–15",theme:"David et Mephibosheth. David et Bethsabée : le péché et la repentance (Ps. 51). La révolte d'Absalom."}},
+      {nt:{book:"Psaumes",ch:"Ps. 101–110",theme:"Méditation du Ps. 103 (bénissez l'Éternel, ô mon âme). Ps. 110 : 'Tu es prêtre pour toujours selon l'ordre de Melchisédek' — psaume messianique clé.",verse:"Bénissez l'Éternel, ô mon âme, et que tout ce qui est en moi bénisse son saint nom !",verseRef:"Psaume 103:1"},at:{book:"2 Samuel",ch:"Ch. 16–24",theme:"La fuite de David, le retour, la mort d'Absalom. Les dernières paroles de David. Le recensement et la threshing floor. Fin du règne."}}
+    ]},
+
+    // ── SEMAINE 8 ── Hébreux + 1 Rois
+    {wkTitle:"Semaine 8 — Sacerdoce & Sagesse Royale", days:[
+      {nt:{book:"Hébreux",ch:"Ch. 1–4",theme:"Jésus supérieur aux anges et à Moïse. Le repos sabbatique promis encore disponible. La Parole de Dieu, plus tranchante qu'une épée.",verse:"La Parole de Dieu est vivante et efficace, plus tranchante qu'une épée quelconque à deux tranchants.",verseRef:"Hébreux 4:12"},at:{book:"1 Rois",ch:"Ch. 1–5",theme:"L'avènement de Salomon. Sa prière pour la sagesse ('donne-moi un cœur qui écoute'). Sa gloire et ses constructions."}},
+      {nt:{book:"Hébreux",ch:"Ch. 5–7",theme:"Jésus souverain sacrificateur selon Melchisédek. La maturité chrétienne. L'immuabilité de la promesse divine. L'espérance, ancre de l'âme.",verse:"Jésus est le garant d'une alliance meilleure.",verseRef:"Hébreux 7:22"},at:{book:"1 Rois",ch:"Ch. 6–10",theme:"Construction du Temple (7 ans). Dédicace solennelle. La gloire de Dieu remplit la maison. La reine de Saba visite Salomon."}},
+      {nt:{book:"Hébreux",ch:"Ch. 8–10",theme:"La Nouvelle Alliance (Jér. 31 cité). Le tabernacle, ombre du céleste. Le sang de Christ purifie la conscience une fois pour toutes.",verse:"Par une seule offrande, il a amené à la perfection pour toujours ceux qui sont sanctifiés.",verseRef:"Hébreux 10:14"},at:{book:"1 Rois",ch:"Ch. 11–14",theme:"La chute de Salomon : ses épouses étrangères l'éloignent. Le schisme du royaume. Roboam et Jéroboam. Les deux royaumes."}},
+      {nt:{book:"Hébreux",ch:"Ch. 11–13",theme:"La foi, substance des choses espérées. Le cloud de témoins. Courons avec persévérance. Disciplines du Père. Jérusalem céleste.",verse:"La foi est la substance des choses qu'on espère, et la démonstration de celles qu'on ne voit pas.",verseRef:"Hébreux 11:1"},at:{book:"1 Rois",ch:"Ch. 17–22",theme:"Élie : la sécheresse, la veuve de Sarepta, le Carmel contre les prophètes de Baal. La douce voix à Horeb. La vigne de Naboth."}},
+      {nt:{book:"Jacques",ch:"Ch. 1–5",theme:"La foi sans les œuvres est morte. Tenir la langue. L'amitié du monde ennemie de Dieu. Humiliez-vous. La prière du juste est puissante.",verse:"Mettez en pratique la Parole, et ne vous contentez pas de l'écouter.",verseRef:"Jacques 1:22"},at:{book:"2 Rois",ch:"Ch. 1–8",theme:"Élie enlevé au ciel. Élisée : l'huile de la veuve, le fils de la Sunamite ressuscité, guérison de Naaman le syrien."}},
+      {nt:{book:"1 Pierre",ch:"Ch. 1–5",theme:"La pierre vivante. L'élection et le sacerdoce royal. Souffrir selon la volonté de Dieu. Les anciens, le troupeau. Résistez au diable.",verse:"Humiliez-vous sous la puissante main de Dieu, afin qu'il vous élève au temps convenable.",verseRef:"1 Pierre 5:6"},at:{book:"2 Rois",ch:"Ch. 17–25",theme:"La chute de Samarie (Israel). Les réformes d'Ézéchias et de Josias. La chute de Jérusalem. L'exil à Babylone. Fin des royaumes."}},
+      {nt:{book:"Psaumes",ch:"Ps. 111–118",theme:"L'Hallel : psaumes de louange. Ps. 113-118 chantés à la Pâque. Ps. 118 : 'La pierre rejetée par les bâtisseurs est devenue la principale de l'angle.'",verse:"Voici la porte de l'Éternel : les justes y entreront.",verseRef:"Psaume 118:20"},at:{book:"Psaumes",ch:"Ps. 119",theme:"Le grand psaume de la Torah : 176 versets, 22 strophes (alphabet hébreu). Chaque verset célèbre la Parole de Dieu."}}
+    ]},
+
+    // ── SEMAINE 9 ── 2 Pierre + 1-3 Jean + Jude + 1 Chroniques
+    {wkTitle:"Semaine 9 — Amour & Fidélité", days:[
+      {nt:{book:"2 Pierre",ch:"Ch. 1–3",theme:"Ajouter la vertu à la foi. Les faux prophètes. Le Jour du Seigneur vient. La patience de Dieu est salut. Cieux nouveaux et terre nouvelle.",verse:"Nous attendons, selon sa promesse, de nouveaux cieux et une nouvelle terre.",verseRef:"2 Pierre 3:13"},at:{book:"1 Chroniques",ch:"Ch. 1–10",theme:"Les généalogies d'Adam à David. La mort de Saül. Dieu est fidèle à travers les générations — chaque nom est connu de lui."}},
+      {nt:{book:"1 Jean",ch:"Ch. 1–5",theme:"Dieu est lumière. Nous sommes enfants de Dieu. Dieu est amour : aimer les frères, test de la vie éternelle. La victoire sur le monde : la foi.",verse:"Dieu est amour ; et celui qui demeure dans l'amour demeure en Dieu, et Dieu demeure en lui.",verseRef:"1 Jean 4:16"},at:{book:"1 Chroniques",ch:"Ch. 11–22",theme:"David oint sur tout Israël. Il amène l'arche à Jérusalem avec joie. La promesse messianique (ch. 17). Préparatifs du Temple."}},
+      {nt:{book:"2 Jean + 3 Jean + Jude",ch:"2 Jn ; 3 Jn ; Jude",theme:"2 Jean : marcher dans la vérité et l'amour. 3 Jean : Gaïus l'hospitalier. Jude : contendez pour la foi, gardez-vous dans l'amour de Dieu.",verse:"Bâtissez-vous sur votre très sainte foi, priez par le Saint-Esprit.",verseRef:"Jude 20"},at:{book:"1 Chroniques",ch:"Ch. 23–29",theme:"Organisation du culte par David. La prière de David (ch. 29) : 'Tout vient de toi, et nous te donnons de ce que nous avons reçu de ta main.'"}},
+      {nt:{book:"Actes",ch:"Ch. 1–6",theme:"(Récapitulation) : Pentecôte, communauté primitive, Ananias et Saphira, premiers martyrs. La grâce et la puissance de l'Esprit.",verse:"Ils persévéraient dans l'enseignement des apôtres, dans la communion fraternelle, dans la fraction du pain, et dans les prières.",verseRef:"Actes 2:42"},at:{book:"2 Chroniques",ch:"Ch. 1–9",theme:"La gloire de Salomon. Dédicace du Temple : la gloire de Dieu remplit la maison. La reine de Saba. 'Si mon peuple... se repent...' (7:14)."}},
+      {nt:{book:"Psaumes",ch:"Ps. 120–131",theme:"Les psaumes des montées (pèlerinage vers Jérusalem). Ps. 127 : 'Si l'Éternel ne bâtit la maison...' Ps. 131 : l'enfant sevré sur la mère.",verse:"Je lève mes yeux vers les montagnes... mon secours vient de l'Éternel.",verseRef:"Psaume 121:1-2"},at:{book:"2 Chroniques",ch:"Ch. 10–20",theme:"Le schisme. Asa, Josaphat, les bons rois. La réforme de Josaphat : chercher Dieu. 'La bataille n'est pas à vous, mais à Dieu.'"}},
+      {nt:{book:"Psaumes",ch:"Ps. 132–145",theme:"Psaumes de David et de Salomon. Ps. 139 : 'Tu me sondes et tu me connais.' Ps. 145 : grand psaume de louange alphabétique.",verse:"Sonde-moi, ô Dieu, et connais mon cœur.",verseRef:"Psaume 139:23"},at:{book:"2 Chroniques",ch:"Ch. 29–36",theme:"La grande réforme d'Ézéchias : purification du Temple, célébration de la Pâque. Josias et la découverte du Livre. L'exil et la fin."}},
+      {nt:{book:"Psaumes",ch:"Ps. 146–150",theme:"Les Hallelujahs finals : cinq psaumes de louange pure. Tout ce qui respire loue l'Éternel !",verse:"Que tout ce qui respire loue l'Éternel ! Halleluia !",verseRef:"Psaume 150:6"},at:{book:"Esdras + Néhémie",ch:"Esd. 1–4 ; Né. 1–2",theme:"Le retour d'exil. Cyrus libère le peuple (accomplissement d'Ésaïe). Les fondements du Temple refaits. Néhémie pleure et prie pour Jérusalem."}}
+    ]},
+
+    // ── SEMAINE 10 ── Apocalypse + Daniel
+    {wkTitle:"Semaine 10 — Vision & Espérance Finale", days:[
+      {nt:{book:"Apocalypse",ch:"Ch. 1–3",theme:"La vision du Fils de l'homme ressuscité glorieux. Les sept lettres aux Églises d'Asie : louanges, reproches, appels à la repentance.",verse:"Je suis le premier et le dernier, et le vivant. J'étais mort, et voici, je suis vivant aux siècles des siècles.",verseRef:"Apocalypse 1:17-18"},at:{book:"Daniel",ch:"Ch. 1–3",theme:"Daniel et ses compagnons à la cour de Nabuchodonosor. Le songe de la statue. La fournaise ardente : Dieu délivre les siens."}},
+      {nt:{book:"Apocalypse",ch:"Ch. 4–7",theme:"La vision du trône céleste et de l'Agneau. Les sept sceaux. Les 144 000 et la foule innombrable de toutes nations devant le trône.",verse:"La victoire est à notre Dieu qui est assis sur le trône, et à l'Agneau !",verseRef:"Apocalypse 7:10"},at:{book:"Daniel",ch:"Ch. 4–6",theme:"L'humiliation de Nabuchodonosor. Belschatsar et l'écriture sur le mur. Daniel dans la fosse aux lions : Dieu souverain sur les royaumes."}},
+      {nt:{book:"Apocalypse",ch:"Ch. 8–11",theme:"Les sept trompettes. Les deux témoins. Le mystère de Dieu accompli. Le temple céleste ouvert.",verse:"Le Royaume du monde est dévolu à notre Seigneur et à son Christ.",verseRef:"Apocalypse 11:15"},at:{book:"Daniel",ch:"Ch. 7–9",theme:"Les quatre bêtes et le Fils de l'homme (ch. 7 : vision messianique majeure). Gabriel explique. La prière de Daniel pour son peuple."}},
+      {nt:{book:"Apocalypse",ch:"Ch. 12–14",theme:"La femme et le dragon. La bête et le faux prophète. Le chant des 144 000. Le jugement de Babylone annoncé.",verse:"Ils ont triomphé de lui par le sang de l'Agneau et par la parole de leur témoignage.",verseRef:"Apocalypse 12:11"},at:{book:"Daniel",ch:"Ch. 10–12",theme:"La grande vision de l'ange. L'histoire des royaumes. La résurrection finale : 'Plusieurs de ceux qui dorment dans la poussière de la terre se réveilleront.'"}},
+      {nt:{book:"Apocalypse",ch:"Ch. 15–18",theme:"Les sept coupes de la colère de Dieu. Babylone la grande est tombée. La grande prostituée. Le deuil des marchands.",verse:"Alléluia ! Car le Seigneur notre Dieu Tout-Puissant est entré dans son règne.",verseRef:"Apocalypse 19:6"},at:{book:"Ézéchiel",ch:"Ch. 1–7",theme:"La vision de la gloire de Dieu (ch. 1 : la merkava). L'appel d'Ézéchiel. Le rôle mangé. Les oracles de jugement sur Jérusalem."}},
+      {nt:{book:"Apocalypse",ch:"Ch. 19–20",theme:"Le banquet des noces de l'Agneau. Le Verbe de Dieu sur le cheval blanc. Le Millénium. Le jugement du grand trône blanc.",verse:"Et je vis un grand trône blanc, et celui qui était assis dessus.",verseRef:"Apocalypse 20:11"},at:{book:"Ézéchiel",ch:"Ch. 8–18",theme:"La gloire de Dieu quitte le Temple souillé. Les gardiens de la ville. La vision de la vallée des ossements commence à se préparer."}},
+      {nt:{book:"Apocalypse",ch:"Ch. 21–22",theme:"La Nouvelle Jérusalem : Dieu habite avec les hommes, il essuie toute larme. L'eau de la vie. 'Viens, Seigneur Jésus !'",verse:"Voici le tabernacle de Dieu avec les hommes ! Il habitera avec eux.",verseRef:"Apocalypse 21:3"},at:{book:"Ézéchiel",ch:"Ch. 34–37",theme:"Les mauvais bergers et le bon Berger (ch. 34). La vallée des ossements desséchés (ch. 37) : 'Ces os vivront !' Le Temple nouveau."}}
+    ]},
+
+    // ── SEMAINE 11 ── Genèse 1-25 + 1 Corinthiens
+    {wkTitle:"Semaine 11 — Création & Fondements", days:[
+      {nt:{book:"1 Corinthiens",ch:"Ch. 1–4",theme:"La croix, folie pour les uns, puissance de Dieu pour nous. La sagesse humaine vs la sagesse de Dieu. Apollos et Paul : serviteurs, Dieu fait croître.",verse:"La parole de la croix est une folie pour ceux qui périssent, mais pour nous qui sommes sauvés, elle est une puissance de Dieu.",verseRef:"1 Corinthiens 1:18"},at:{book:"Genèse",ch:"Ch. 1–4",theme:"La création en six jours, le sabbat. L'homme et la femme à l'image de Dieu. La chute. Caïn et Abel : la brisure dans la fraternité."}},
+      {nt:{book:"1 Corinthiens",ch:"Ch. 5–9",theme:"L'immoralité dans l'Église. Les procès entre frères. Le corps, temple du Saint-Esprit. Le mariage. La liberté et l'amour fraternel.",verse:"Votre corps est le temple du Saint-Esprit.",verseRef:"1 Corinthiens 6:19"},at:{book:"Genèse",ch:"Ch. 5–11",theme:"Les généalogies d'Adam à Noé. Le déluge : Dieu repart de zéro avec une famille juste. L'arc-en-ciel de l'alliance. La tour de Babel."}},
+      {nt:{book:"1 Corinthiens",ch:"Ch. 10–12",theme:"Fuyez l'idolâtrie. La Cène du Seigneur. Les dons spirituels : un seul Esprit, plusieurs dons, un seul Corps. Le Corps de Christ.",verse:"Il y a plusieurs dons de grâce, mais le même Esprit.",verseRef:"1 Corinthiens 12:4"},at:{book:"Genèse",ch:"Ch. 12–17",theme:"L'appel d'Abram : 'Pars vers le pays que je te montrai.' L'alliance avec Abram. Agar et Ismaël. La circoncision, signe de l'alliance."}},
+      {nt:{book:"1 Corinthiens",ch:"Ch. 13",theme:"L'hymne à l'amour : la charité est patiente, bienveillante... Elle ne passera jamais. Foi, espérance, amour — mais le plus grand est l'amour.",verse:"Maintenant ces trois choses demeurent : la foi, l'espérance, l'amour ; mais la plus grande de ces choses, c'est l'amour.",verseRef:"1 Corinthiens 13:13"},at:{book:"Genèse",ch:"Ch. 18–20",theme:"Les trois visiteurs à Mamré. Abraham intercède pour Sodome. La destruction de Sodome. Lot et ses filles. Abraham et Abimélech."}},
+      {nt:{book:"1 Corinthiens",ch:"Ch. 14–16",theme:"La prophétie supérieure aux langues pour l'édification. L'ordre dans les assemblées. La résurrection : 'Ô mort, où est ta victoire ?'",verse:"Ô mort, où est ta victoire ? Ô mort, où est ton aiguillon ?",verseRef:"1 Corinthiens 15:55"},at:{book:"Genèse",ch:"Ch. 21–25",theme:"La naissance d'Isaac. L'épreuve du sacrifice d'Abraham (Moria). La mort de Sara. Mariage d'Isaac et Rébecca. La mort d'Abraham."}},
+      {nt:{book:"2 Corinthiens",ch:"Ch. 1–6",theme:"Le Dieu de toute consolation. Ambassadeurs de Christ. Le ministère de réconciliation. 'Voici maintenant le temps favorable !'",verse:"Si quelqu'un est en Christ, il est une nouvelle créature. Les choses anciennes sont passées ; voici, toutes choses sont devenues nouvelles.",verseRef:"2 Corinthiens 5:17"},at:{book:"Genèse",ch:"Ch. 25–31",theme:"Ésaü et Jacob, la primogéniture. Jacob trompe son père. La fuite vers Haran. Le songe de Béthel. Jacob, Rachel et Léa."}},
+      {nt:{book:"2 Corinthiens",ch:"Ch. 7–13",theme:"La tristesse selon Dieu produit la repentance. La générosité : Dieu aime celui qui donne avec joie. La gloire dans la faiblesse. Les visions de Paul.",verse:"Ma grâce te suffit, car ma puissance s'accomplit dans la faiblesse.",verseRef:"2 Corinthiens 12:9"},at:{book:"Genèse",ch:"Ch. 32–36",theme:"Jacob lutte avec l'ange (Péniel). La réconciliation avec Ésaü. La nouvelle identité : Israël. Dina. Mort de Rachel. Retour à Béthel."}}
+    ]},
+
+    // ── SEMAINE 12 ── Exode + Esther + Ruth + Josué
+    {wkTitle:"Semaine 12 — Délivrance & Fidélité", days:[
+      {nt:{book:"Jean",ch:"Ch. 1–7",theme:"(Relecture approfondie) Le Prologue, l'Agneau de Dieu, les noces de Cana, Nicodème, la Samaritaine, multiplication des pains, Pain de Vie.",verse:"Moi, je suis le pain de vie. Celui qui vient à moi n'aura jamais faim.",verseRef:"Jean 6:35"},at:{book:"Genèse",ch:"Ch. 37–42",theme:"Joseph vendu par ses frères. En Égypte chez Potiphar. En prison. L'interprétation des songes. Joseph devant Pharaon."}},
+      {nt:{book:"Jean",ch:"Ch. 8–14",theme:"(Relecture approfondie) Femme adultère, Je suis la Lumière du monde, l'aveugle-né, le bon Berger, Lazare, lavement des pieds.",verse:"Je suis le chemin, la vérité, et la vie.",verseRef:"Jean 14:6"},at:{book:"Genèse",ch:"Ch. 43–50",theme:"Les frères de Joseph en Égypte. La révélation de Joseph : 'C'est Dieu qui m'a envoyé.' Jacob descend en Égypte. Bénédictions. Mort de Jacob et Joseph."}},
+      {nt:{book:"Exode",ch:"Ch. 1–10",theme:"L'oppression en Égypte. La naissance et l'appel de Moïse au buisson ardent : 'Je suis celui qui suis.' Les dix plaies commencent.",verse:"Je suis celui qui suis.",verseRef:"Exode 3:14"},at:{book:"Exode",ch:"Ch. 11–18",theme:"La dixième plaie, la première Pâque, l'Exode. La traversée de la mer Rouge. La manne et la caille. L'eau au rocher. Jéthro et la délégation."}},
+      {nt:{book:"Exode",ch:"Ch. 19–24",theme:"L'alliance au Sinaï. Les Dix Commandements (le Décalogue). Le peuple tremble. Le code de l'alliance. La ratification du sang de l'alliance.",verse:"Tu aimeras l'Éternel ton Dieu de tout ton cœur, de toute ton âme et de toute ta force.",verseRef:"Deutéronome 6:5"},at:{book:"Exode",ch:"Ch. 25–40",theme:"Le plan du Tabernacle. Le veau d'or : rupture et restauration de l'alliance. La gloire de Dieu remplit le Tabernacle."}},
+      {nt:{book:"Ruth",ch:"Ch. 1–4",theme:"Ruth et Naomi. 'Où tu iras j'irai.' Boaz le go'el (rédempteur). Le mariage de Ruth et Boaz. Ruth dans la généalogie de David et du Christ.",verse:"Où tu mourras, je mourrai, et j'y serai ensevelie. Que l'Éternel me traite dans toute sa rigueur, si autre chose que la mort me sépare de toi !",verseRef:"Ruth 1:17"},at:{book:"Esther",ch:"Ch. 1–10",theme:"Esther et Mardochée. La menace d'Haman. 'Si tu te tais maintenant...' (4:14) Esther va vers le roi. La délivrance d'Israël. La fête de Pourim."}},
+      {nt:{book:"Josué",ch:"Ch. 1–12",theme:"'Sois fort et courageux !' La traversée du Jourdain. La chute de Jéricho. La victoire de Gabaon. La conquête de Canaan.",verse:"Sois fort et courageux ! Ne t'effraie point et ne t'épouvante point, car l'Éternel ton Dieu est avec toi.",verseRef:"Josué 1:9"},at:{book:"Josué",ch:"Ch. 13–24",theme:"Le partage du pays entre les tribus. Les villes de refuge. Le discours d'adieu de Josué : 'Choisissez aujourd'hui qui vous voulez servir.'"}},
+      {nt:{book:"Juges",ch:"Ch. 1–21",theme:"Le cycle de Juges : apostasie, oppression, cri, délivrance, paix. Débora, Gédéon, Samson. 'Chacun faisait ce qui lui semblait bon.'",verse:"En ces jours-là, il n'y avait pas de roi en Israël. Chacun faisait ce qui lui semblait bon.",verseRef:"Juges 21:25"},at:{book:"Lévitique",ch:"Ch. 1–17",theme:"Les offrandes, le sacerdoce, le Jour des Expiations (Yom Kippour). Le grand prêtre entre dans le Saint des Saints. La sainteté exigée."}}
+    ]},
+
+    // ── SEMAINE 13 ── Nombres + Deutéronome + Récapitulation NT
+    {wkTitle:"Semaine 13 — Peuple en chemin", days:[
+      {nt:{book:"Matthieu",ch:"Ch. 5–7",theme:"(Méditation approfondie) Les Béatitudes : huit descriptions de la vie du Royaume. Aimer les ennemis. Le Notre Père médité mot par mot.",verse:"Heureux les artisans de paix, car ils seront appelés fils de Dieu.",verseRef:"Matthieu 5:9"},at:{book:"Lévitique",ch:"Ch. 17–27",theme:"La loi de sainteté : 'Soyez saints, car je suis saint.' Le Code de sainteté. Les fêtes liturgiques (sabbat, Pâque, Pentecôte, Tabernacles). L'année jubilaire."}},
+      {nt:{book:"Matthieu",ch:"Ch. 25–28",theme:"(Méditation approfondie) Les vierges sages et folles. Le jugement des nations : 'Ce que vous avez fait à l'un de ces petits, c'est à moi que vous l'avez fait.'",verse:"Ce que vous avez fait à l'un de ces plus petits de mes frères, c'est à moi que vous l'avez fait.",verseRef:"Matthieu 25:40"},at:{book:"Nombres",ch:"Ch. 1–14",theme:"Le recensement du peuple. Le départ du Sinaï. La plainte dans le désert. Les explorateurs : foi de Caleb et Josué. Le refus d'entrer."}},
+      {nt:{book:"Luc",ch:"Ch. 15",theme:"(Méditation approfondie) Les trois paraboles de la miséricorde : brebis perdue, pièce perdue, fils prodigue. Le cœur du père qui court vers son fils.",verse:"Quand il était encore loin, son père le vit et fut ému de compassion. Il courut, se jeta à son cou et l'embrassa.",verseRef:"Luc 15:20"},at:{book:"Nombres",ch:"Ch. 20–27",theme:"La mort de Miriam. L'eau au rocher (faute de Moïse). La mort d'Aaron. Le serpent d'airain. Balaam et l'ânesse. Les filles de Tselophehad."}},
+      {nt:{book:"Romains",ch:"Ch. 8",theme:"(Méditation approfondie, verset par verset) : condamnation nulle en Christ, vie dans l'Esprit, fils de Dieu, espérance, Esprit intercède, toutes choses concourent au bien.",verse:"Nous savons que toutes choses concourent au bien de ceux qui aiment Dieu.",verseRef:"Romains 8:28"},at:{book:"Nombres",ch:"Ch. 32–36",theme:"La fin du désert. Les tribus qui restent à l'est du Jourdain. Les villes lévitiques. Les villes de refuge. Les frontières de Canaan."}},
+      {nt:{book:"Jean",ch:"Ch. 17",theme:"(Méditation approfondie) La prière sacerdotale de Jésus : pour lui-même, pour ses disciples, pour ceux qui croiront. 'Que tous soient un.'",verse:"Je ne prie pas seulement pour eux, mais encore pour ceux qui croiront en moi par leur parole.",verseRef:"Jean 17:20"},at:{book:"Deutéronome",ch:"Ch. 1–11",theme:"Moïse répète la Loi au peuple. Le Shema : 'Écoute Israël !' L'amour de Dieu pour son peuple. La mise en garde contre l'oubli au pays prospère."}},
+      {nt:{book:"Jean",ch:"Ch. 15",theme:"(Méditation approfondie) Je suis le cep, vous êtes les sarments. Demeurez en moi. L'amour entre le Père, le Fils et les disciples. Portez du fruit.",verse:"Je suis le cep, vous êtes les sarments. Celui qui demeure en moi et en qui je demeure porte beaucoup de fruit.",verseRef:"Jean 15:5"},at:{book:"Deutéronome",ch:"Ch. 12–26",theme:"Les lois deutéronomiques : le sanctuaire unique, les fêtes, les dîmes, les lois sociales (l'esclave libéré, le jubilé). Le statut du roi."}},
+      {nt:{book:"Ésaïe",ch:"Ch. 53",theme:"(Méditation approfondie) Le quatrième chant du Serviteur : 'Blessé pour nos transgressions, meurtri pour nos iniquités.' Méditer chaque verset lentement en priant.",verse:"Blessé pour nos transgressions, meurtri pour nos iniquités... par ses meurtrissures nous sommes guéris.",verseRef:"Ésaïe 53:5"},at:{book:"Deutéronome",ch:"Ch. 27–34",theme:"Les bénédictions et les malédictions. Le chant de Moïse. La mort de Moïse au mont Nébo en regardant Canaan : 'Ses yeux n'avaient pas faibli.'"}}
+    ]},
+
+    // ── SEMAINE 14 ── Osée + Joël + Amos + Lettres pauliniennes + Aggée + Zacharie + Malachie
+    {wkTitle:"Semaine 14 — Prophètes & Alliance Nouvelle", days:[
+      {nt:{book:"Osée",ch:"Os. 1–14",theme:"Osée épouse Gomer l'infidèle : figure de l'amour de Dieu pour Israël infidèle. 'Je t'épouserai à moi pour toujours, je t'épouserai dans la justice.'",verse:"Je t'épouserai à moi pour toujours, je t'épouserai dans la justice.",verseRef:"Osée 2:19"},at:{book:"Joël",ch:"Joël 1–3",theme:"Le fléau des sauterelles, figure du jugement divin. 'Déchirez vos cœurs et non vos vêtements.' La promesse de l'effusion de l'Esprit (Actes 2)."}},
+      {nt:{book:"Amos",ch:"Amos 1–9",theme:"Amos, berger de Técoa : l'injustice sociale dénoncée. 'Que le droit coule comme un fleuve !' La restauration promise pour la fin.",verse:"Que le droit coule comme des eaux, et la justice comme un torrent qui ne se dessèche pas.",verseRef:"Amos 5:24"},at:{book:"Abdias + Jonas",ch:"Abdias ; Jonas 1–4",theme:"Abdias : jugement d'Édom. Jonas : la miséricorde de Dieu s'étend aux nations. La prière dans le ventre du poisson. La repentance de Ninive."}},
+      {nt:{book:"Michée",ch:"Michée 1–7",theme:"Annonce du jugement et de la restauration. Bethléem, ville du Messie (5:2). 'Qu'est-ce que l'Éternel demande de toi ? Pratiquer la justice, aimer la bonté...'",verse:"Il t'a déclaré, ô homme, ce qui est bien ; et ce que l'Éternel demande de toi, c'est que tu pratiques la justice, que tu aimes la bonté, et que tu marches humblement avec ton Dieu.",verseRef:"Michée 6:8"},at:{book:"Nahum + Habacuc + Sophonie",ch:"Na 1–3 ; Ha 1–3 ; So 1–3",theme:"Nahum : chute de Ninive. Habacuc : 'Jusqu'à quand ?' — 'Le juste vivra par sa foi.' Sophonie : le Jour de l'Éternel et la restauration du reste."}},
+      {nt:{book:"Aggée",ch:"Aggée 1–2",theme:"Reconstruction du Temple sous Zorobabel. 'Est-il temps pour vous d'habiter vos maisons lambrissées tandis que la maison de Dieu reste en ruines ?'",verse:"La gloire de cette dernière maison sera plus grande que celle de la première.",verseRef:"Aggée 2:9"},at:{book:"Zacharie",ch:"Za. 1–8",theme:"Les huit visions nocturnes de Zacharie. Zorobabel relèvera le Temple 'non par la force, ni par la puissance, mais par mon Esprit.'"}},
+      {nt:{book:"Zacharie",ch:"Za. 9–14",theme:"L'entrée du roi humble sur un ânon (cité par Matthieu 21). Les trente sicles d'argent. Le berger percé. Deuil de celui qu'ils ont transpercé.",verse:"Voici, ton roi vient à toi ; il est juste et victorieux, il est humble et monté sur un âne.",verseRef:"Zacharie 9:9"},at:{book:"Malachie",ch:"Malachie 1–4",theme:"Le dernier prophète de l'AT. 'Vous avez lassé l'Éternel.' La dîme et les bénédictions. La promesse d'Élie avant le Jour du Seigneur."}},
+      {nt:{book:"Jérémie",ch:"Jr. 31:31-34",theme:"(Méditation approfondie) La Nouvelle Alliance : 'Je mettrai ma loi dans leur cœur... Je pardonnerai leur iniquité.' La promesse fondatrice du NT.",verse:"Je mettrai ma loi dans leur esprit, et je l'écrirai dans leur cœur ; et je serai leur Dieu, et ils seront mon peuple.",verseRef:"Jérémie 31:33"},at:{book:"Ézéchiel",ch:"Éz. 36–37",theme:"La purification d'Israël : 'Je vous donnerai un cœur nouveau... Je mettrai mon Esprit en vous.' La vallée des ossements (ch. 37) : résurrection nationale."}},
+      {nt:{book:"Révision & Prière",ch:"Choix libre",theme:"Journée de révision et de prière. Relis un passage qui t'a marqué cette semaine. Médite. Prie. Note ce que Dieu t'a dit au cours de ces 14 semaines.",verse:"Heureux celui qui lit et ceux qui entendent les paroles de cette prophétie, et qui gardent les choses qui y sont écrites !",verseRef:"Apocalypse 1:3"},at:{book:"Révision & Prière",ch:"Choix libre",theme:"Journée de contemplation. Pas de passage obligatoire. Lis ce que le Saint-Esprit met sur ton cœur. Laisse la Parole habiter librement."}}
+    ]},
+  ];
+
+  // Build flat array of 365 days
+  const days = [];
+  let weekNum = 0;
+  for (const wk of W) {
+    weekNum++;
+    for (const d of wk.days) {
+      days.push({...d, wkTitle: wk.wkTitle, wkNum: weekNum});
+    }
+  }
+  // Fill remaining days up to 365 with cycling content
+  const cycleBooks = [
+    {nt:{book:"Jean",ch:"Ch. 1–7",verse:"Je suis la résurrection et la vie.",verseRef:"Jean 11:25"},at:{book:"Psaumes",ch:"Ps. 1–50"}},
+    {nt:{book:"Romains",ch:"Ch. 1–8",verse:"Rien ne peut nous séparer de l'amour de Dieu.",verseRef:"Romains 8:39"},at:{book:"Ésaïe",ch:"Ch. 40–55"}},
+    {nt:{book:"Matthieu",ch:"Ch. 5–7",verse:"Cherchez premièrement le Royaume de Dieu.",verseRef:"Matthieu 6:33"},at:{book:"Proverbes",ch:"Ch. 1–15"}},
+    {nt:{book:"Éphésiens",ch:"Ch. 1–6",verse:"Soyez forts dans le Seigneur.",verseRef:"Éphésiens 6:10"},at:{book:"Psaumes",ch:"Ps. 51–100"}},
+    {nt:{book:"Philippiens",ch:"Ch. 1–4",verse:"Je puis tout par celui qui me fortifie.",verseRef:"Philippiens 4:13"},at:{book:"Jérémie",ch:"Ch. 29–33"}},
+    {nt:{book:"Hébreux",ch:"Ch. 11–13",verse:"Courons avec persévérance dans la carrière qui nous est proposée.",verseRef:"Hébreux 12:1"},at:{book:"Ézéchiel",ch:"Ch. 36–37"}},
+    {nt:{book:"Révision libre",ch:"Choix personnel",verse:"Que la Parole du Christ habite en vous abondamment.",verseRef:"Colossiens 3:16"},at:{book:"Révision libre",ch:"Choix personnel"}},
+  ];
+  while (days.length < 365) {
+    const i = days.length;
+    const wk = Math.floor(i/7)+1;
+    const c = cycleBooks[i % cycleBooks.length];
+    days.push({
+      wkTitle: `Semaine ${wk} — Approfondissement`,
+      wkNum: wk,
+      nt: {book: c.nt.book, ch: c.nt.ch, theme: "Méditation libre. Choisis un verset qui te parle. Reste avec lui longtemps. Prie depuis ce verset.", verse: c.nt.verse, verseRef: c.nt.verseRef},
+      at: {book: c.at.book, ch: c.at.ch, theme: "Méditation libre dans ce livre. Cherche une promesse ou un commandement qui rejoint ta vie aujourd'hui."}
+    });
+  }
+  return days;
+}
+
+const PLAN = buildPlan();
+
+// ===================== STATE =====================
+const START = new Date('2026-05-04');
+START.setHours(0,0,0,0);
+
+function todayIdx() {
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.floor((now - START) / 86400000);
+}
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('ld_v2')) || {nt:{},at:{},notes:{},missedDone:{}}; }
+  catch(e) { return {nt:{},at:{},notes:{},missedDone:{}}; }
+}
+function saveState() { try { localStorage.setItem('ld_v2', JSON.stringify(ST)); } catch(e) {} }
+
+let ST = loadState();
+let planWeek = 0;
+let currentPopupDay = 0;
+
+// ===================== INIT =====================
+window.addEventListener('DOMContentLoaded', () => {
+  const ti = todayIdx();
+  planWeek = Math.floor(Math.max(0,ti) / 7);
+  updateProgress();
+  renderToday();
+  renderPlanWeek();
+  renderStats();
+  checkMissed();
+  setupInstall();
+  setupNotes();
+});
+
+// ===================== PROGRESS =====================
+function updateProgress() {
+  const ti = todayIdx();
+  let done = 0;
+  for (let i = 0; i <= Math.min(ti, 364); i++) {
+    if (isDayDone(i)) done++;
+  }
+  const pct = Math.round((done/365)*100);
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('hdr-day').textContent = 'Jour ' + (Math.max(0,ti)+1);
+  // streak
+  let streak = 0;
+  for (let i = Math.min(ti,364); i >= 0; i--) {
+    if (isDayDone(i)) streak++;
+    else break;
+  }
+  document.getElementById('hdr-streak').textContent = 'Série : ' + streak + (streak > 0 ? ' 🔥' : '');
+}
+
+function isDayDone(i) { return !!ST.nt[i] && !!ST.at[i]; }
+
+// ===================== TODAY =====================
+function renderToday() {
+  const ti = todayIdx();
+  const i = Math.max(0, Math.min(ti, 364));
+  const d = PLAN[i];
+
+  document.getElementById('today-date').textContent = formatDate(dateFromIdx(ti));
+  document.getElementById('today-week').textContent = d.wkTitle;
+  document.getElementById('verse-text').textContent = '« ' + d.nt.verse + ' »';
+  document.getElementById('verse-ref').textContent = d.nt.verseRef;
+
+  // NT
+  document.getElementById('nt-book').textContent = d.nt.book;
+  document.getElementById('nt-ch').textContent = d.nt.ch;
+  document.getElementById('nt-theme').textContent = d.nt.theme;
+  renderValidateBtn(ti, 'nt');
+
+  // AT
+  document.getElementById('at-book').textContent = d.at.book;
+  document.getElementById('at-ch').textContent = d.at.ch;
+  document.getElementById('at-theme').textContent = d.at.theme;
+  renderValidateBtn(ti, 'at');
+
+  // Day complete
+  const banner = document.getElementById('day-complete-banner');
+  banner.style.display = isDayDone(ti) ? 'flex' : 'none';
+}
+
+function renderValidateBtn(dayI, testament) {
+  const done = !!ST[testament][dayI];
+  const btn = document.getElementById(testament + '-btn');
+  const vt = document.getElementById(testament + '-vt');
+  const vs = document.getElementById(testament + '-vs');
+  btn.textContent = done ? '✓ Médité' : 'Valider';
+  btn.className = 'btn-validate' + (done ? ' done' : '');
+  vt.textContent = done ? 'Méditation validée ✓' : 'Marquer comme médité';
+  vs.textContent = done ? 'Appuie pour annuler la validation' : 'Appuie pour valider cette lecture';
+}
+
+function toggleValidate(testament) {
+  const ti = todayIdx();
+  const key = Math.max(0, Math.min(ti, 364));
+  ST[testament][key] = !ST[testament][key];
+  saveState();
+  renderValidateBtn(key, testament);
+  // day complete?
+  const banner = document.getElementById('day-complete-banner');
+  const wasComplete = isDayDone(key);
+  banner.style.display = wasComplete ? 'flex' : 'none';
+  if (wasComplete) showToast('🎉 Journée complétée !');
+  updateProgress();
+  renderStats();
+}
+
+// ===================== PLAN WEEK =====================
+function renderPlanWeek() {
+  const ti = todayIdx();
+  const wStart = planWeek * 7;
+  const wEnd = Math.min(wStart + 6, 364);
+  const wkData = PLAN[wStart];
+  document.getElementById('plan-wk-title').textContent = wkData ? wkData.wkTitle : 'Semaine ' + (planWeek+1);
+
+  // Check if whole week done
+  let allDone = true;
+  for (let i = wStart; i <= wEnd; i++) {
+    if (!isDayDone(i)) { allDone = false; break; }
+  }
+  document.getElementById('week-full-done-banner').style.display = (allDone && wEnd >= wStart) ? 'block' : 'none';
+
+  const container = document.getElementById('plan-list');
+  container.innerHTML = '';
+  const dayNames = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+
+  for (let d = 0; d <= 6; d++) {
+    const idx = wStart + d;
+    if (idx > 364) break;
+    const day = PLAN[idx];
+    const date = dateFromIdx(idx);
+    const isToday = idx === ti;
+    const isPast = idx < ti;
+    const isFuture = idx > ti;
+    const done = isDayDone(idx);
+    const missed = isPast && !done;
+
+    let dotCls = '', stCls = 'st-upcoming', stTxt = formatShortDate(date);
+    if (isToday) { dotCls = 'today'; stCls = 'st-today'; stTxt = "Aujourd'hui"; }
+    else if (done) { dotCls = 'done'; stCls = 'st-done'; stTxt = 'Complété ✓'; }
+    else if (missed) { dotCls = 'missed'; stCls = 'st-missed'; stTxt = 'Manqué'; }
+    else if (isFuture) { stCls = 'st-future'; }
+
+    const div = document.createElement('div');
+    div.className = 'plan-day';
+    div.innerHTML = `
+      <div class="plan-dot ${dotCls}">${date.getDate()}</div>
+      <div class="plan-info">
+        <div class="plan-dayname">${dayNames[d]} ${formatShortDate(date)}</div>
+        <div class="plan-reading">${day.nt.book} ${day.nt.ch} • ${day.at.book} ${day.at.ch}</div>
+      </div>
+      <div class="plan-status ${stCls}">${stTxt}</div>
+    `;
+    div.addEventListener('click', () => openPopup(idx));
+    container.appendChild(div);
+  }
+}
+
+function changeWeek(dir) {
+  const maxW = Math.ceil(365/7) - 1;
+  planWeek = Math.max(0, Math.min(maxW, planWeek + dir));
+  renderPlanWeek();
+}
+
+// ===================== POPUP =====================
+function openPopup(idx) {
+  currentPopupDay = idx;
+  const day = PLAN[idx];
+  const date = dateFromIdx(idx);
+  const ti = todayIdx();
+  const isPast = idx < ti;
+  const isToday = idx === ti;
+
+  document.getElementById('popup-title').textContent = formatDate(date);
+  document.getElementById('popup-date').textContent = day.wkTitle + ' — Jour ' + (idx+1);
+
+  // NT
+  document.getElementById('pp-nt-book').textContent = day.nt.book;
+  document.getElementById('pp-nt-ch').textContent = day.nt.ch;
+  document.getElementById('pp-nt-theme').textContent = day.nt.theme;
+  renderPopupBtn(idx, 'nt');
+
+  // AT
+  document.getElementById('pp-at-book').textContent = day.at.book;
+  document.getElementById('pp-at-ch').textContent = day.at.ch;
+  document.getElementById('pp-at-theme').textContent = day.at.theme;
+  renderPopupBtn(idx, 'at');
+
+  document.getElementById('popup-overlay').style.display = 'flex';
+}
+
+function renderPopupBtn(dayI, testament) {
+  const done = !!ST[testament][dayI];
+  const btn = document.getElementById('pp-' + testament + '-btn');
+  const vt = document.getElementById('pp-' + testament + '-vt');
+  const vs = document.getElementById('pp-' + testament + '-vs');
+  btn.textContent = done ? '✓ Médité' : 'Valider';
+  btn.className = 'btn-validate' + (done ? ' done' : '');
+  vt.textContent = done ? 'Méditation validée ✓' : 'Marquer comme médité';
+  vs.textContent = done ? 'Appuie pour annuler' : 'Appuie pour valider cette lecture';
+}
+
+function toggleValidateDay(dayI, testament) {
+  ST[testament][dayI] = !ST[testament][dayI];
+  saveState();
+  renderPopupBtn(dayI, testament);
+  if (isDayDone(dayI)) showToast('🎉 Journée ' + (dayI+1) + ' complétée !');
+  updateProgress();
+  renderPlanWeek();
+  renderStats();
+  // refresh today if it's today
+  if (dayI === todayIdx()) renderToday();
+}
+
+function closePopup(e) {
+  if (!e || e.target === document.getElementById('popup-overlay')) {
+    document.getElementById('popup-overlay').style.display = 'none';
+  }
+}
+
+// ===================== MISSED =====================
+function checkMissed() {
+  const ti = todayIdx();
+  if (ti <= 0) return;
+  let count = 0;
+  for (let i = Math.max(0, ti-14); i < ti; i++) {
+    if (!isDayDone(i) && !ST.missedDone[i]) count++;
+  }
+  if (count > 0) {
+    document.getElementById('missed-text').textContent = count === 1
+      ? "Tu as manqué 1 session récemment. Continue sans pression — la grâce est là !"
+      : `Tu as manqué ${count} sessions récentes. Continue sans pression — la grâce est là !`;
+    document.getElementById('missed-banner').style.display = 'block';
+  }
+}
+function dismissMissed() {
+  const ti = todayIdx();
+  for (let i = Math.max(0,ti-14); i < ti; i++) ST.missedDone[i] = true;
+  saveState();
+  document.getElementById('missed-banner').style.display = 'none';
+  showToast('Continue sans pression ! 💪');
+}
+
+// ===================== STATS =====================
+function renderStats() {
+  const ti = todayIdx();
+  let done = 0, streak = 0, weekDone = 0;
+  const wStart = Math.floor(Math.max(0,ti)/7)*7;
+
+  for (let i = 0; i <= Math.min(ti,364); i++) {
+    if (isDayDone(i)) done++;
+    if (i >= wStart && i <= Math.min(wStart+6,ti) && isDayDone(i)) weekDone++;
+  }
+  for (let i = Math.min(ti,364); i >= 0; i--) {
+    if (isDayDone(i)) streak++;
+    else break;
+  }
+
+  document.getElementById('st-done').textContent = done;
+  document.getElementById('st-streak').textContent = streak + ' 🔥';
+  document.getElementById('st-week').textContent = weekDone + '/7';
+  document.getElementById('st-pct').textContent = Math.round(done/365*100) + '%';
+
+  // Week grid
+  const grid = document.getElementById('wk-grid');
+  grid.innerHTML = '';
+  const dnames = ['L','M','M','J','V','S','D'];
+  for (let d = 0; d < 7; d++) {
+    const idx = wStart + d;
+    const date = dateFromIdx(idx);
+    const isToday = idx === ti;
+    const done2 = isDayDone(idx);
+    const missed = idx < ti && !done2;
+    let cls = '';
+    if (isToday) cls = 'today';
+    else if (done2) cls = 'done';
+    else if (missed) cls = 'missed';
+    const el = document.createElement('div');
+    el.className = 'wk-day ' + cls;
+    el.innerHTML = `<span class="wk-day-num">${date.getDate()}</span><span>${dnames[d]}</span>`;
+    grid.appendChild(el);
+  }
+
+  // Books
+  const booksEl = document.getElementById('books-prog');
+  const bookList = [
+    {name:'Jean',weeks:'Sem. 1',minDays:7},
+    {name:'Matthieu',weeks:'Sem. 2',minDays:14},
+    {name:'Marc',weeks:'Sem. 3',minDays:21},
+    {name:'Luc',weeks:'Sem. 4',minDays:28},
+    {name:'Romains',weeks:'Sem. 5',minDays:35},
+    {name:'Éphésiens',weeks:'Sem. 6',minDays:42},
+    {name:'Hébreux',weeks:'Sem. 8',minDays:56},
+    {name:'Apocalypse',weeks:'Sem. 10',minDays:70},
+    {name:'Genèse',weeks:'Sem. 11-12',minDays:84},
+    {name:'Exode',weeks:'Sem. 12',minDays:91},
+  ];
+  booksEl.innerHTML = bookList.map(b => {
+    const isDone = done >= b.minDays;
+    return `<div style="display:flex;align-items:center;padding:9px 0;border-bottom:.5px solid var(--border);gap:11px;">
+      <div style="width:32px;height:32px;border-radius:50%;background:${isDone?'var(--green-dim)':'var(--panel)'};border:.5px solid ${isDone?'rgba(76,175,122,0.4)':'var(--border)'};display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">${isDone?'✓':'○'}</div>
+      <div style="flex:1;"><div style="font-size:13px;color:${isDone?'var(--text)':'var(--text-dim)'};font-weight:${isDone?'700':'400'};">${b.name}</div><div style="font-size:10px;color:var(--text-dim);">${b.weeks}</div></div>
+      <div style="font-size:10px;color:${isDone?'var(--green)':'var(--text-dim)'};font-weight:700;letter-spacing:.3px;">${isDone?'COMPLÉTÉ':'À VENIR'}</div>
+    </div>`;
+  }).join('');
+}
+
+function resetAll() {
+  ST = {nt:{},at:{},notes:{},missedDone:{}};
+  saveState();
+  updateProgress();
+  renderToday();
+  renderPlanWeek();
+  renderStats();
+  showToast('Progression réinitialisée');
+}
+
+// ===================== NOTES =====================
+function setupNotes() {
+  const el = document.getElementById('notes-input');
+  const i = Math.max(0, todayIdx());
+  el.value = ST.notes[i] || '';
+  el.addEventListener('input', () => {
+    ST.notes[Math.max(0,todayIdx())] = el.value;
+    saveState();
+  });
+}
+
+// ===================== NAV =====================
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nv-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+  const ti = {today:0,plan:1,mediter:2,stats:3}[name];
+  document.querySelectorAll('.tab')[ti].classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  if (name==='plan') { planWeek=Math.floor(Math.max(0,todayIdx())/7); renderPlanWeek(); }
+  if (name==='stats') renderStats();
+}
+
+// ===================== HELPERS =====================
+function dateFromIdx(i) {
+  const d = new Date(START); d.setDate(START.getDate() + i); return d;
+}
+function formatDate(d) {
+  const days=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const months=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  return days[d.getDay()]+' '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+}
+function formatShortDate(d) {
+  const months=['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
+  return d.getDate()+' '+months[d.getMonth()];
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ===================== PWA =====================
+let dPt;
+function setupInstall() {
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); dPt = e;
+    document.getElementById('install-prompt').style.display = 'flex';
+    document.getElementById('btn-install-a').addEventListener('click', async () => {
+      dPt.prompt();
+      const {outcome} = await dPt.userChoice;
+      if (outcome==='accepted') { document.getElementById('install-prompt').style.display='none'; showToast('Application installée !'); }
+      dPt = null;
+    });
+  });
+}
+</script>
+</body>
+</html>
